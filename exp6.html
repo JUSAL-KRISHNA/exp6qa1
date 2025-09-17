@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Budget Calculator - Debug Friendly</title>
+  <!-- Load jQuery from CDN (make sure you have internet). -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <!-- Quick check if jQuery actually loaded -->
+  <script>
+    if (typeof jQuery === 'undefined') {
+      alert('ERROR: jQuery failed to load. Check your network or use a local jquery-3.7.1.min.js file.');
+    }
+  </script>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f4f4; text-align:center; padding:20px; }
+    .box { display:inline-block; width:240px; padding:18px; margin:14px; border-radius:10px; color:#fff; font-weight:700; box-shadow:0 6px 10px rgba(0,0,0,.12); }
+    .rent{background:#0b60d6} .accessories{background:#2d862d} .emergency{background:#0b88b6} .saving{background:#b30047}
+    input[type=number]{width:90px; padding:6px; margin:6px;}
+    button{padding:10px 18px; background:#1e66c7; color:#fff; border:none; border-radius:6px; cursor:pointer;}
+  </style>
+</head>
+<body>
+  <h1>Budget Calculator</h1>
+
+  <p>Enter Amount that you want to Manage</p>
+  <input id="amount" type="number" step="any" value="15000">
+
+  <p>How would you like to divide your money?</p>
+  Room Rent(%) <input id="rent" type="number" step="any" value="35">
+  Accessories(%) <input id="accessories" type="number" step="any" value="15">
+  Emergency(%) <input id="emergency" type="number" step="any" value="20">
+  Saving(%) <input id="saving" type="number" step="any" value="30"><br><br>
+
+  <button id="calculate">Evaluate My Money</button>
+
+  <div id="results" style="margin-top:18px;">
+    <div class="box rent" id="rentBox">Room Rent Rs.0.00</div>
+    <div class="box accessories" id="accBox">Accessories Rs.0.00</div>
+    <div class="box emergency" id="emeBox">Emergency Rs.0.00</div>
+    <div class="box saving" id="savBox">Saving Rs.0.00</div>
+  </div>
+
+  <script>
+    $(function(){ // shorthand for $(document).ready(...)
+      console.log('jQuery version:', $.fn.jquery); // confirms jQuery is loaded
+
+      function calcAndDisplay(showAlerts = true) {
+        // Use Number(...) so empty string becomes 0
+        const amount = Number($('#amount').val()) || 0;
+        const rentPct = Number($('#rent').val()) || 0;
+        const accPct  = Number($('#accessories').val()) || 0;
+        const emePct  = Number($('#emergency').val()) || 0;
+        const savPct  = Number($('#saving').val()) || 0;
+
+        const totalPct = rentPct + accPct + emePct + savPct;
+
+        // If amount not positive -> alert and stop
+        if (amount <= 0) {
+          if (showAlerts) alert('Please enter a valid amount (> 0).');
+          return;
+        }
+
+        // Enforce percentages must total 100 (use a small epsilon to avoid float quirks)
+        if (Math.abs(totalPct - 100) > 0.0001) {
+          if (showAlerts) alert('Percentages must add to 100. Current total = ' + totalPct);
+          return;
+        }
+
+        // Compute and update
+        const rentVal = (amount * rentPct / 100);
+        const accVal  = (amount * accPct  / 100);
+        const emeVal  = (amount * emePct  / 100);
+        const savVal  = (amount * savPct  / 100);
+
+        $('#rentBox').text('Room Rent Rs.' + rentVal.toFixed(2));
+        $('#accBox').text('Accessories Rs.' + accVal.toFixed(2));
+        $('#emeBox').text('Emergency Rs.' + emeVal.toFixed(2));
+        $('#savBox').text('Saving Rs.' + savVal.toFixed(2));
+
+        console.log('Calculated:', {rentVal, accVal, emeVal, savVal});
+      }
+
+      // Calculate on button click
+      $('#calculate').on('click', function(e){
+        e.preventDefault();
+        calcAndDisplay(true);
+      });
+
+      // Live updates when inputs change (no alerts on live; alerts only on button)
+      $('#amount, #rent, #accessories, #emergency, #saving').on('input', function(){
+        calcAndDisplay(false); // showAlerts=false for live changes
+      });
+
+      // Run once on load to show initial values
+      calcAndDisplay(false);
+    });
+  </script>
+</body>
+</html>
